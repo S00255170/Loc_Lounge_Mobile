@@ -22,7 +22,11 @@ data class Booking(
     val endTime: Long,
     val notes: String = "",
     val photoPath: String? = null,
-    val status: String = STATUS_UPCOMING
+    val status: String = STATUS_UPCOMING,
+    // Chosen style, e.g. "Crown barrels" or "Two-strand twists + Skin fade"
+    val style: String? = null,
+    // Picture uploaded for a custom style
+    val stylePhotoPath: String? = null
 ) {
     companion object {
         const val STATUS_UPCOMING = "UPCOMING"
@@ -39,6 +43,8 @@ data class BookingWithService(
     val notes: String,
     val photoPath: String?,
     val status: String,
+    val style: String?,
+    val stylePhotoPath: String?,
     val serviceName: String,
     val priceEuro: Int
 )

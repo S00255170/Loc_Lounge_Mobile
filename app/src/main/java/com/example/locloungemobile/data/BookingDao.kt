@@ -21,7 +21,7 @@ interface BookingDao {
     suspend fun getById(id: Long): Booking?
 
     @Query(
-        """SELECT b.id, b.serviceId, b.startTime, b.endTime, b.notes, b.photoPath, b.status,
+        """SELECT b.id, b.serviceId, b.startTime, b.endTime, b.notes, b.photoPath, b.status, b.style, b.stylePhotoPath,
            s.name AS serviceName, s.priceEuro
            FROM bookings b JOIN services s ON b.serviceId = s.id
            ORDER BY b.startTime"""
@@ -29,7 +29,7 @@ interface BookingDao {
     fun getAllWithService(): Flow<List<BookingWithService>>
 
     @Query(
-        """SELECT b.id, b.serviceId, b.startTime, b.endTime, b.notes, b.photoPath, b.status,
+        """SELECT b.id, b.serviceId, b.startTime, b.endTime, b.notes, b.photoPath, b.status, b.style, b.stylePhotoPath,
            s.name AS serviceName, s.priceEuro
            FROM bookings b JOIN services s ON b.serviceId = s.id
            WHERE b.id = :id"""

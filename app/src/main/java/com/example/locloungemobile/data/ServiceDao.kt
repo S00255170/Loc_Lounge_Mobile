@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ServiceDao {
-    @Query("SELECT * FROM services ORDER BY id")
+    @Query("SELECT * FROM services ORDER BY sortOrder")
     fun getAll(): Flow<List<Service>>
 
     @Query("SELECT * FROM services WHERE id = :id")
