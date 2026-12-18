@@ -17,6 +17,8 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -164,9 +166,21 @@ private fun LocLoungeNavHost(navController: NavHostController, startDestination:
                 navArgument("serviceId") { type = NavType.LongType },
                 navArgument("bookingId") { type = NavType.LongType; defaultValue = -1L }
             )
-        ) {
+        ) { entry ->
+            val bookingViewModel: BookingViewModel = viewModel(factory = factory)
+            // The style page and camera leave their results on this nav entry,
+            // which is a different SavedStateHandle from the ViewModel's own
+            LaunchedEffect(entry) {
+                listOf(BookingViewModel.KEY_STYLE, BookingViewModel.KEY_STYLE_PHOTO, BookingViewModel.KEY_PHOTO).forEach { key ->
+                    launch {
+                        entry.savedStateHandle.getStateFlow<String?>(key, null).collect { value ->
+                            if (value != null) bookingViewModel.receive(key, value)
+                        }
+                    }
+                }
+            }
             BookAppointmentScreen(
-                viewModel = viewModel(factory = factory),
+                viewModel = bookingViewModel,
                 onCancel = { navController.popBackStack() },
                 onAddPhoto = { navController.navigate(Routes.CAMERA) },
                 onSaved = {

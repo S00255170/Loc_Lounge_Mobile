@@ -124,6 +124,11 @@ class BookingViewModel(
         savedStateHandle[KEY_NOTES] = text
     }
 
+    // Takes the style or photo that the style page or camera left on the nav entry
+    fun receive(key: String, value: String) {
+        savedStateHandle[key] = value
+    }
+
     fun confirm() {
         val state = uiState.value
         val svc = state.service ?: return
