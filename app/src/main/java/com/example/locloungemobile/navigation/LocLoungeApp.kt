@@ -28,7 +28,18 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.locloungemobile.ui.screens.PlaceholderScreen
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.locloungemobile.ui.AppViewModelProvider
+import com.example.locloungemobile.ui.booking.BookAppointmentScreen
+import com.example.locloungemobile.ui.booking.BookingViewModel
+import com.example.locloungemobile.ui.bookings.BookingDetailScreen
+import com.example.locloungemobile.ui.bookings.MyBookingsScreen
+import com.example.locloungemobile.ui.camera.CameraScreen
+import com.example.locloungemobile.ui.services.ServiceDetailScreen
+import com.example.locloungemobile.ui.services.ServicesScreen
+import com.example.locloungemobile.ui.settings.SettingsScreen
+import com.example.locloungemobile.ui.style.StyleScreen
+import com.example.locloungemobile.ui.welcome.WelcomeScreen
 
 private data class TopLevel(val route: String, val label: String, val icon: ImageVector)
 
@@ -39,7 +50,10 @@ private val topLevel = listOf(
 )
 
 @Composable
-fun LocLoungeApp(navController: NavHostController = rememberNavController()) {
+fun LocLoungeApp(
+    startDestination: String,
+    navController: NavHostController = rememberNavController()
+) {
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val showNav = topLevel.any { it.route == currentRoute }
@@ -85,39 +99,63 @@ fun LocLoungeApp(navController: NavHostController = rememberNavController()) {
                     }
                 }
             }
-            LocLoungeNavHost(navController)
+            LocLoungeNavHost(navController, startDestination)
         }
     }
 }
 
 @Composable
-private fun LocLoungeNavHost(navController: NavHostController) {
-    NavHost(navController = navController, startDestination = Routes.WELCOME) {
+private fun LocLoungeNavHost(navController: NavHostController, startDestination: String) {
+    val factory = AppViewModelProvider.Factory
+    NavHost(navController = navController, startDestination = startDestination) {
         composable(Routes.WELCOME) {
-            PlaceholderScreen(
-                title = "Welcome",
-                actions = listOf("Continue" to {
+            WelcomeScreen(
+                viewModel = viewModel(factory = factory),
+                onContinue = {
                     navController.navigate(Routes.SERVICES) {
                         popUpTo(Routes.WELCOME) { inclusive = true }
                     }
-                })
+                }
             )
         }
         composable(Routes.SERVICES) {
-            PlaceholderScreen(
-                title = "Services",
-                actions = listOf("Open a service" to { navController.navigate(Routes.serviceDetail(1)) })
+            ServicesScreen(
+                viewModel = viewModel(factory = factory),
+                onServiceClick = { navController.navigate(Routes.serviceDetail(it)) }
             )
         }
         composable(
             Routes.SERVICE_DETAIL,
             arguments = listOf(navArgument("serviceId") { type = NavType.LongType })
         ) { entry ->
-            val serviceId = entry.arguments?.getLong("serviceId") ?: 0L
-            PlaceholderScreen(
-                title = "Service Detail",
+            ServiceDetailScreen(
+                serviceId = entry.arguments?.getLong("serviceId") ?: 0L,
+                viewModel = viewModel(factory = factory),
                 onBack = { navController.popBackStack() },
-                actions = listOf("Book this" to { navController.navigate(Routes.book(serviceId)) })
+                onBook = { navController.navigate(Routes.style(it)) }
+            )
+        }
+        composable(
+            Routes.STYLE,
+            arguments = listOf(navArgument("serviceId") { type = NavType.LongType })
+        ) {
+            StyleScreen(
+                viewModel = viewModel(factory = factory),
+                onBack = { navController.popBackStack() },
+                onContinue = { serviceId, style, stylePhoto ->
+                    navController.navigate(Routes.book(serviceId))
+                    // Hand the chosen style to the booking form
+                    navController.currentBackStackEntry?.savedStateHandle?.let {
+                        it[BookingViewModel.KEY_STYLE] = style
+                        it[BookingViewModel.KEY_STYLE_PHOTO] = stylePhoto
+                    }
+                },
+                // Services without styles skip this page, and Back skips it too
+                onSkip = { serviceId ->
+                    navController.navigate(Routes.book(serviceId)) {
+                        popUpTo(Routes.STYLE) { inclusive = true }
+                    }
+                }
             )
         }
         composable(
@@ -127,49 +165,48 @@ private fun LocLoungeNavHost(navController: NavHostController) {
                 navArgument("bookingId") { type = NavType.LongType; defaultValue = -1L }
             )
         ) {
-            PlaceholderScreen(
-                title = "Book Appointment",
-                onBack = { navController.popBackStack() },
-                actions = listOf(
-                    "Add photo" to { navController.navigate(Routes.CAMERA) },
-                    "Confirm" to {
-                        navController.navigate(Routes.MY_BOOKINGS) {
-                            popUpTo(Routes.SERVICES)
-                        }
-                    },
-                    "Cancel" to { navController.popBackStack() }
-                )
+            BookAppointmentScreen(
+                viewModel = viewModel(factory = factory),
+                onCancel = { navController.popBackStack() },
+                onAddPhoto = { navController.navigate(Routes.CAMERA) },
+                onSaved = {
+                    navController.navigate(Routes.MY_BOOKINGS) {
+                        popUpTo(Routes.SERVICES)
+                    }
+                }
             )
         }
         composable(Routes.CAMERA) {
-            PlaceholderScreen(
-                title = "Camera",
-                onBack = { navController.popBackStack() },
-                actions = listOf("Use photo" to { navController.popBackStack() })
+            CameraScreen(
+                viewModel = viewModel(factory = factory),
+                onClose = { navController.popBackStack() },
+                onUsePhoto = { path ->
+                    // Hand the photo back to Book Appointment
+                    navController.previousBackStackEntry?.savedStateHandle?.set(BookingViewModel.KEY_PHOTO, path)
+                    navController.popBackStack()
+                }
             )
         }
         composable(Routes.MY_BOOKINGS) {
-            PlaceholderScreen(
-                title = "My Bookings",
-                actions = listOf("Open a booking" to { navController.navigate(Routes.bookingDetail(1)) })
+            MyBookingsScreen(
+                viewModel = viewModel(factory = factory),
+                onOpenBooking = { navController.navigate(Routes.bookingDetail(it)) },
+                onReschedule = { serviceId, bookingId -> navController.navigate(Routes.book(serviceId, bookingId)) }
             )
         }
         composable(
             Routes.BOOKING_DETAIL,
             arguments = listOf(navArgument("bookingId") { type = NavType.LongType })
         ) { entry ->
-            val bookingId = entry.arguments?.getLong("bookingId") ?: 0L
-            PlaceholderScreen(
-                title = "Booking Detail",
+            BookingDetailScreen(
+                bookingId = entry.arguments?.getLong("bookingId") ?: 0L,
+                viewModel = viewModel(factory = factory),
                 onBack = { navController.popBackStack() },
-                actions = listOf(
-                    "Reschedule" to { navController.navigate(Routes.book(1, bookingId)) },
-                    "Cancel booking" to { navController.popBackStack() }
-                )
+                onReschedule = { serviceId, bookingId -> navController.navigate(Routes.book(serviceId, bookingId)) }
             )
         }
         composable(Routes.SETTINGS) {
-            PlaceholderScreen(title = "Settings")
+            SettingsScreen(viewModel = viewModel(factory = factory))
         }
     }
 }

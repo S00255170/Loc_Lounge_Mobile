@@ -5,6 +5,7 @@ object Routes {
     const val WELCOME = "welcome"
     const val SERVICES = "services"
     const val SERVICE_DETAIL = "service/{serviceId}"
+    const val STYLE = "style/{serviceId}"
     const val BOOK = "book/{serviceId}?bookingId={bookingId}"
     const val CAMERA = "camera"
     const val MY_BOOKINGS = "bookings"
@@ -12,6 +13,7 @@ object Routes {
     const val SETTINGS = "settings"
 
     fun serviceDetail(serviceId: Long) = "service/$serviceId"
+    fun style(serviceId: Long) = "style/$serviceId"
     fun book(serviceId: Long, bookingId: Long = -1L) = "book/$serviceId?bookingId=$bookingId"
     fun bookingDetail(bookingId: Long) = "booking/$bookingId"
 }
