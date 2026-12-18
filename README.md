@@ -1,7 +1,7 @@
 LocLounge
 
 Emmanuel Nwapa (S00255170)
-Mobile Applications assignment, ATU
+Mobile Applications assignment
 
 Prototype: https://design.penpot.app/?screen=viewer&file-id=250bbed6-231d-8173-8009-1e2858d61296&page-id=250bbed6-231d-8173-8009-1e2858d61297&section=interactions&index=0&share-id=8ab3bc47-8ae5-4a53-ba7a-9f8abaa13361
 
