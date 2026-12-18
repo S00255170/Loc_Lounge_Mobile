@@ -3,7 +3,7 @@ LocLounge
 Emmanuel Nwapa (S00255170)
 Mobile Applications assignment, ATU
 
-Prototype: https://design.penpot.app/?screen=viewer&file-id=250bbed6-231d-8173-8009-1e24a27b9348&page-id=250bbed6-231d-8173-8009-1e24a27b9349&section=interactions&index=0&share-id=3fc3bc83-e1d3-46f8-8ccc-86536abd2ec6
+Prototype: https://design.penpot.app/?screen=viewer&file-id=250bbed6-231d-8173-8009-1e2858d61296&page-id=250bbed6-231d-8173-8009-1e2858d61297&section=interactions&index=0&share-id=8ab3bc47-8ae5-4a53-ba7a-9f8abaa13361
 
 This is a booking app for my own loc and barber business, Manny's Loc Lounge in Sligo. At the moment clients book with me over messages, so I wanted something where they can see my services and prices, pick a style, book a free time and send me a photo of their hair before they come in.
 
